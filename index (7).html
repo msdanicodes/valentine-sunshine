@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Flower Garden 🌸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffc0e5 0%, #ffd4f0 50%, #ffe0f5 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .message-container {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 40px 60px;
+            border-radius: 50px;
+            box-shadow: 0 20px 60px rgba(255, 182, 223, 0.5);
+            text-align: center;
+            z-index: 10;
+            animation: float 3s ease-in-out infinite;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        h1 {
+            color: #ff69b4;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(255, 182, 223, 0.5);
+        }
+
+        .love-message {
+            color: #ff85c1;
+            font-size: 1.8em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .refresh-hint {
+            position: absolute;
+            bottom: 30px;
+            color: rgba(255, 105, 180, 0.6);
+            font-size: 1.2em;
+            animation: pulse 2s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <div class="message-container">
+        <h1>🌸 Daily Messages for my Cupcake 🌸</h1>
+        <p class="love-message" id="loveMessage"></p>
+    </div>
+
+    <div class="refresh-hint">✨ Refresh for new flowers & message ✨</div>
+
+    <script>
+        const loveMessages = [
+            "I want to make your pussy cry🌸",
+            "Love you to the moon and back 🌙",
+            "You're my sunshine ☀️",
+            "Forever and always 💕",
+            "You're my favorite person 💖",
+            "My heart is yours 💗",
+            "Your tits make my head spin 💗",
+            "You complete me 🌺",
+            "Love you more each day 🌷",
+            "You're my everything 💝",
+            "Together is my favorite place 🌻",
+            "You're the one I adore 🌹",
+            "My heart beats for you 💓",
+            "You're my happy place 🌼",
+            "I want to make you cum🌼",
+            "Love grows with you 🌿",
+            "You're my dream come true ✨"
+        ];
+
+        // Set random love message
+        document.getElementById('loveMessage').textContent = 
+            loveMessages[Math.floor(Math.random() * loveMessages.length)];
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Flower types
+        const flowerTypes = ['daisy', 'rose', 'tulip', 'sunflower', 'cherry'];
+        const pinkShades = [
+            '#ffb3d9', '#ff99cc', '#ffb3e6', '#ffc2e8', 
+            '#ff85c1', '#ff69b4', '#ffadd6', '#ffc0e5'
+        ];
+
+        class Flower {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.progress = 0;
+                this.size = 40 + Math.random() * 60;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.stemHeight = 80 + Math.random() * 120;
+                this.color = pinkShades[Math.floor(Math.random() * pinkShades.length)];
+                this.centerColor = '#ffe135';
+                this.leafOffset = Math.random() * 0.5 + 0.3;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.min(this.progress, 1);
+
+                // Draw stem (first)
+                if (this.progress > 0.1) {
+                    const stemProgress = Math.min((this.progress - 0.1) / 0.2, 1);
+                    ctx.strokeStyle = '#7cb97a';
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x, this.y + this.stemHeight * stemProgress);
+                    ctx.stroke();
+
+                    // Draw leaves
+                    if (stemProgress > 0.5) {
+                        const leafProgress = (stemProgress - 0.5) / 0.5;
+                        this.drawLeaf(this.x - 15, this.y + this.stemHeight * this.leafOffset, -1, leafProgress);
+                        this.drawLeaf(this.x + 15, this.y + this.stemHeight * (this.leafOffset + 0.2), 1, leafProgress);
+                    }
+                }
+
+                // Draw flower head (after stem)
+                if (this.progress > 0.3) {
+                    const flowerProgress = (this.progress - 0.3) / 0.7;
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation * flowerProgress);
+
+                    switch(this.type) {
+                        case 'daisy':
+                            this.drawDaisy(flowerProgress);
+                            break;
+                        case 'rose':
+                            this.drawRose(flowerProgress);
+                            break;
+                        case 'tulip':
+                            this.drawTulip(flowerProgress);
+                            break;
+                        case 'sunflower':
+                            this.drawSunflower(flowerProgress);
+                            break;
+                        case 'cherry':
+                            this.drawCherry(flowerProgress);
+                            break;
+                    }
+                }
+
+                ctx.restore();
+            }
+
+            drawLeaf(x, y, direction, progress) {
+                ctx.save();
+                ctx.fillStyle = '#98d98e';
+                ctx.beginPath();
+                const width = Math.max(0, 12 * progress);
+                const height = Math.max(0, 20 * progress);
+                ctx.ellipse(x, y, width, height, direction * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            drawDaisy(progress) {
+                const petals = 8;
+                for (let i = 0; i < petals * progress; i++) {
+                    const angle = (Math.PI * 2 / petals) * i;
+                    ctx.save();
+                    ctx.rotate(angle);
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    const radiusX = Math.max(0, this.size * 0.3);
+                    const radiusY = Math.max(0, this.size * 0.5);
+                    ctx.ellipse(0, -this.size * 0.6, radiusX, radiusY, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Center
+                if (progress > 0.8) {
+                    const centerRadius = Math.max(0, this.size * 0.25 * ((progress - 0.8) / 0.2));
+                    ctx.fillStyle = this.centerColor;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, centerRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            drawRose(progress) {
+                const layers = 4;
+                for (let layer = 0; layer < layers * progress; layer++) {
+                    const layerSize = this.size * (1 - layer * 0.2);
+                    const petals = 5;
+                    const layerProgress = Math.min((progress - layer * 0.25) / 0.25, 1);
+                    
+                    for (let i = 0; i < petals * layerProgress; i++) {
+                        const angle = (Math.PI * 2 / petals) * i + layer * 0.3;
+                        ctx.save();
+                        ctx.rotate(angle);
+                        ctx.fillStyle = this.color;
+                        ctx.globalAlpha = 0.8 - layer * 0.1;
+                        ctx.beginPath();
+                        const radius = Math.max(0, layerSize * 0.4);
+                        ctx.arc(0, -layerSize * 0.4, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+            }
+
+            drawTulip(progress) {
+                // Tulip petals
+                const petalProgress = Math.min(progress / 0.8, 1);
+                for (let i = 0; i < 3; i++) {
+                    const angle = (Math.PI * 2 / 3) * i - Math.PI / 2;
+                    ctx.save();
+                    ctx.rotate(angle);
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    const radiusX = Math.max(0, this.size * 0.4 * petalProgress);
+                    const radiusY = Math.max(0, this.size * 0.7 * petalProgress);
+                    ctx.ellipse(0, -this.size * 0.5 * petalProgress, radiusX, radiusY, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Inner petals
+                if (progress > 0.5) {
+                    const innerProgress = (progress - 0.5) / 0.5;
+                    for (let i = 0; i < 3; i++) {
+                        const angle = (Math.PI * 2 / 3) * i;
+                        ctx.save();
+                        ctx.rotate(angle);
+                        ctx.fillStyle = this.color;
+                        ctx.globalAlpha = 0.7;
+                        ctx.beginPath();
+                        const radiusX = Math.max(0, this.size * 0.3 * innerProgress);
+                        const radiusY = Math.max(0, this.size * 0.5 * innerProgress);
+                        ctx.ellipse(0, -this.size * 0.3 * innerProgress, radiusX, radiusY, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+            }
+
+            drawSunflower(progress) {
+                const petals = 12;
+                for (let i = 0; i < petals * progress; i++) {
+                    const angle = (Math.PI * 2 / petals) * i;
+                    ctx.save();
+                    ctx.rotate(angle);
+                    ctx.fillStyle = '#ffd700';
+                    ctx.beginPath();
+                    const radiusX = Math.max(0, this.size * 0.25);
+                    const radiusY = Math.max(0, this.size * 0.6);
+                    ctx.ellipse(0, -this.size * 0.7, radiusX, radiusY, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Center
+                if (progress > 0.7) {
+                    const centerProgress = (progress - 0.7) / 0.3;
+                    const centerRadius = Math.max(0, this.size * 0.35 * centerProgress);
+                    ctx.fillStyle = '#8b4513';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, centerRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            drawCherry(progress) {
+                const petals = 5;
+                for (let i = 0; i < petals * progress; i++) {
+                    const angle = (Math.PI * 2 / petals) * i - Math.PI / 2;
+                    ctx.save();
+                    ctx.rotate(angle);
+                    
+                    // Heart-shaped petal
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    const petalSize = this.size * 0.5;
+                    ctx.moveTo(0, -petalSize * 0.3);
+                    ctx.bezierCurveTo(
+                        -petalSize * 0.5, -petalSize * 0.8,
+                        -petalSize * 0.8, -petalSize * 0.3,
+                        0, petalSize * 0.2
+                    );
+                    ctx.bezierCurveTo(
+                        petalSize * 0.8, -petalSize * 0.3,
+                        petalSize * 0.5, -petalSize * 0.8,
+                        0, -petalSize * 0.3
+                    );
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Center
+                if (progress > 0.8) {
+                    const centerRadius = Math.max(0, this.size * 0.15 * ((progress - 0.8) / 0.2));
+                    ctx.fillStyle = this.centerColor;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, centerRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            update() {
+                this.progress += 0.015;
+                return this.progress >= 1;
+            }
+        }
+
+        // Create random flowers
+        const flowers = [];
+        const numFlowers = 15 + Math.floor(Math.random() * 10);
+
+        for (let i = 0; i < numFlowers; i++) {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * canvas.height * 0.8 + canvas.height * 0.1;
+            const type = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+            flowers.push(new Flower(x, y, type));
+        }
+
+        // Animation loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            flowers.forEach(flower => {
+                flower.draw();
+                flower.update();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
